@@ -30,3 +30,18 @@ collections:
       - { label: "ছবি", name: "image", widget: "image", required: false }
       - { label: "প্রতিবেদক", name: "author", widget: "string", default: "TM News", required: false }
       - { label: "সর্বাধিক পঠিত তালিকায় দেখান", name: "popular", widget: "boolean", default: false, required: false }
+
+  - name: "ads"
+    label: "বিজ্ঞাপন"
+    label_singular: "বিজ্ঞাপন"
+    folder: "content/ads"
+    create: true
+    extension: "json"
+    format: "json"
+    slug: "{{year}}{{month}}{{day}}-{{hour}}{{minute}}{{second}}"
+    summary: "{{title}}"
+    fields:
+      - { label: "বিজ্ঞাপনের নাম (শুধু আপনার জন্য)", name: "title", widget: "string" }
+      - { label: "বিজ্ঞাপনের ছবি (চওড়া ব্যানার, যেমন ৭২৮x৯০ বা ৩২০x৫০)", name: "image", widget: "image" }
+      - { label: "ক্লিক করলে যে লিংকে যাবে (https:// দিয়ে শুরু)", name: "link", widget: "string", required: false }
+      - { label: "চালু আছে", name: "active", widget: "boolean", default: true, required: false }

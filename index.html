@@ -29,6 +29,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.adbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;background:var(--card);border-top:2px solid var(--red);box-shadow:0 -2px 10px rgba(0,0,0,.18)}
+.adbar.on{display:block}
+.adbar a,.adbar .ad{position:relative;display:flex;align-items:center;justify-content:center;height:var(--adh);text-decoration:none}
+.adbar img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.adbar small{position:absolute;top:0;left:0;font-size:10px;line-height:16px;padding:0 6px;background:rgba(0,0,0,.55);color:#fff}
+:root{--adh:60px}
+@media (min-width:720px){:root{--adh:90px}}
+body.has-ad{padding-bottom:calc(var(--adh) + 6px)}
 </style>
 </head>
 <body>
@@ -69,9 +77,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tk-view{flex:1;min-width:0;overflow:hidden}
 .tk-track{display:inline-flex;white-space:nowrap;animation:tk 60s linear infinite;will-change:transform}
 .tk:hover .tk-track,.tk:focus-within .tk-track{animation-play-state:paused}
-.tk-track a{padding:6px 0;font-size:15px;color:var(--ink);text-decoration:none}
-.tk-track a:hover{color:var(--link);text-decoration:underline}
-.tk-track i{font-style:normal;color:var(--red);margin:0 18px;line-height:2.1}
+.tk-track a{padding:6px 0;font-size:15px;font-weight:600;color:var(--red);text-decoration:none}
+.tk-track a:hover{text-decoration:underline}
+.tk-track i{font-style:normal;color:var(--muted);margin:0 18px;line-height:2.1}
 @keyframes tk{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.tk-view{overflow-x:auto}.tk-dup{display:none}}
 </style>
@@ -89,6 +97,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pic{position:relative;display:flex;align-items:flex-end;aspect-ratio:16/9;border-radius:4px;overflow:hidden;padding:10px 12px;color:#fff;background:linear-gradient(180deg,rgba(6,22,95,0) 40%,rgba(6,22,95,.85)),url(bg.webp) var(--pos,50% 60%)/cover}
 .pic b{font-family:var(--display);font-size:14px;background:var(--red);padding:0 10px;border-radius:3px}
 .pic.sm{aspect-ratio:16/10}
+.pic::after{content:"";position:absolute;top:8px;right:8px;width:clamp(34px,13%,64px);aspect-ratio:1;background:url(logo-round.webp) center/contain no-repeat;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
 .tag{font-size:13px;font-weight:600;color:var(--red)}
 .mark{display:inline-block;font-size:11px;font-weight:600;color:#fff;background:var(--red);padding:0 7px;border-radius:3px;margin-left:6px;vertical-align:1px}
 .meta{font-size:13px;color:var(--muted)}
@@ -135,6 +144,7 @@ footer img{width:84px;height:84px;flex:none}
 footer a{color:#fff;font-weight:600}
 footer p{margin:0}
 </style>
+<div class="adbar" id="adbar" aria-label="বিজ্ঞাপন"></div>
 <footer><div class="wrap">
   <img src="logo-round.webp" alt="TM News" width="84" height="84">
   <div>
@@ -239,8 +249,28 @@ document.addEventListener('click',e=>{
 });
 $('searchForm').addEventListener('submit',e=>{e.preventDefault();query=$('q').value.trim();render()});
 
+/* sticky ad bar: ads come from ads.json, which build.js makes from the "বিজ্ঞাপন" collection in the admin panel */
+async function loadAds(){
+  try{
+    const r=await fetch('ads.json',{cache:'no-cache'});
+    if(!r.ok)return;
+    const ads=(await r.json()).filter(a=>a.image);
+    if(!ads.length)return;
+    const bar=$('adbar');let i=0;
+    const safe=u=>/^https?:\/\//.test(u||'')?u:'';
+    const show=()=>{
+      const a=ads[i%ads.length];i++;
+      const img=`<img src="${esc(encodeURI(a.image))}" alt="${esc(a.title||'বিজ্ঞাপন')}"><small>বিজ্ঞাপন</small>`;
+      const link=safe(a.link);
+      bar.innerHTML=link?`<a href="${esc(link)}" target="_blank" rel="noopener sponsored">${img}</a>`:`<div class="ad">${img}</div>`;
+    };
+    show();bar.classList.add('on');document.body.classList.add('has-ad');
+    if(ads.length>1)setInterval(show,6000);
+  }catch(e){}
+}
+
 load().then(()=>{render();renderSide();renderTicker();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(renderTicker)});
-renderCats();
+renderCats();loadAds();
 </script>
 </body>
 </html>
