@@ -1,0 +1,33 @@
+# ধাপ ৩: নিচের repo লাইনে আপনার GitHub ইউজারনেম ও রিপোজিটরির নাম বসান, যেমন: rahim/tmnews-site
+backend:
+  name: github
+  repo: YOUR-GITHUB-USERNAME/YOUR-REPO-NAME
+  branch: main
+
+media_folder: "uploads"
+public_folder: "/uploads"
+
+collections:
+  - name: "news"
+    label: "খবর"
+    label_singular: "খবর"
+    folder: "content/news"
+    create: true
+    extension: "json"
+    format: "json"
+    slug: "{{year}}{{month}}{{day}}-{{hour}}{{minute}}{{second}}"
+    summary: "{{title}}"
+    sortable_fields: ["date", "title", "category"]
+    fields:
+      - { label: "শিরোনাম", name: "title", widget: "string" }
+      - label: "বিভাগ"
+        name: "category"
+        widget: "select"
+        options: ["স্থানীয়", "বাংলাদেশ", "আন্তর্জাতিক", "অর্থনীতি", "খেলা", "বিনোদন", "প্রযুক্তি", "মতামত"]
+        default: "স্থানীয়"
+      - { label: "প্রকাশের সময়", name: "date", widget: "datetime", format: "YYYY-MM-DDTHH:mm:ssZ", date_format: "DD/MM/YYYY", time_format: "HH:mm" }
+      - { label: "সারসংক্ষেপ (এক-দুই লাইন)", name: "summary", widget: "text", required: false }
+      - { label: "খবরের বিস্তারিত (অনুচ্ছেদের মাঝে একটা ফাঁকা লাইন দিন)", name: "body", widget: "text" }
+      - { label: "ছবি", name: "image", widget: "image", required: false }
+      - { label: "প্রতিবেদক", name: "author", widget: "string", default: "TM News", required: false }
+      - { label: "সর্বাধিক পঠিত তালিকায় দেখান", name: "popular", widget: "boolean", default: false, required: false }
