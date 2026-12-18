@@ -1,7 +1,6 @@
-# ধাপ ৩: নিচের repo লাইনে আপনার GitHub ইউজারনেম ও রিপোজিটরির নাম বসান, যেমন: rahim/tmnews-site
 backend:
   name: github
-  repo: YOUR-GITHUB-USERNAME/YOUR-REPO-NAME
+  repo: tmnews/tmnews-site
   branch: main
 
 media_folder: "uploads"
